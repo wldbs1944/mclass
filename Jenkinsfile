@@ -17,6 +17,8 @@ pipeline {
 
         REMOTE_DIR = "/home/ec2-user/deploy" //spring server의 배포 경로
 
+        SSH_CREDENTIALS_ID = 'ee7242d5-bf95-481a-880c-4ea63eefbc8f'
+
     }
 
     stages {
@@ -36,6 +38,19 @@ pipeline {
         stage('Prepare Jar') {
             steps {
                 sh 'cp target/demo-0.0.1-SNAPSHOT.jar ${JAR_FILE_NAME}'
+            }
+        }
+
+        //  JAR 파일과 Dockerfile을 운영 서버로 전달하는 작업
+         stage('Copy to Remote Server') {
+            steps {
+                // SSH 키를 메모리에 올린 상태로 원격 명령 실행
+                sshagent (credentials: [env.SSH_CREDENTIALS_ID]) {
+                    // 배포 디렉토리 생성 (없으면)
+                    sh "ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ${REMOTE_USER}@${REMOTE_HOST} \"mkdir -p ${REMOTE_DIR}\""
+                    // JAR과 Dockerfile을 원격 서버로 복사
+                    sh "scp -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null ${JAR_FILE_NAME} Dockerfile ${REMOTE_USER}@${REMOTE_HOST}:${REMOTE_DIR}/"
+                }
             }
         }
     }   
