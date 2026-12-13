@@ -16,7 +16,7 @@ pipeline {
         REMOTE_HOST = "13.124.84.118"
 
         REMOTE_DIR = "/home/ec2-user/deploy" //spring server의 배포 경로
-        
+
     }
 
     stages {
@@ -24,6 +24,18 @@ pipeline {
             steps {
                 // Jenkins가 연결된 Git 저장소에서 최신 코드 체크아웃
                 checkout scm
+            }
+        }
+
+        stage('Maven Build') {
+            steps {
+                sh 'mvn clean package -DskipTests'
+            }
+        }
+
+        stage('Prepare Jar') {
+            steps {
+                sh 'cp target/demo-0.0.1-SNAPSHOT.jar {JAR_FILE_NAME}'
             }
         }
     }   
