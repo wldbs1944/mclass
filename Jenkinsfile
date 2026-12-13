@@ -5,7 +5,19 @@ pipeline {
         maven 'maven 3.9.12' // Jenkins Tools 에 등록한 이름
     }
 
-    environment {}
+    environment {
+        DOCKER_IMAGE = "demo-app"
+        CONTAINER_NAME = "springboot-container"
+        JAR_FILE_NAME = "app.jar"
+        PORT = "8081"
+
+        // 젠킨스가 접속할 운영서버(spring server) 의 정보
+        REMOTE_USER = "ec2-user"
+        REMOTE_HOST = "13.124.84.118"
+
+        REMOTE_DIR = "/home/ec2-user/deploy" //spring server의 배포 경로
+        
+    }
 
     stages {
         stage('Git Checkout') {
